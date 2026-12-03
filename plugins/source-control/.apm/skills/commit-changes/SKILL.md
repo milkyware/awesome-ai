@@ -1,11 +1,11 @@
 ---
 name: commit-changes
-description: Create one or more Git commits from the working tree, staging only the paths each logical change owns and writing a Conventional Commits message for it. Use when asked to commit changes, split work into logical commits, or write and record a commit message.
+description: Create one or more Git commits from the working tree, staging only the paths and hunks each logical change owns and writing a Conventional Commits message for it. Use when asked to commit changes, split work or a single file into logical commits, stage selected lines, or write and record a commit message.
 ---
 
 # Commit Changes
 
-Record the working tree as one commit per logical change. The message is the smaller half of the job: deciding what belongs together, and what must never be staged, is the work.
+Record the working tree as one commit per logical change. The message is the smaller half of the job: deciding what belongs together, down to the lines within a file, and what must never be staged, is the work.
 
 Read [conventional-commits.md](references/conventional-commits.md) before composing a message. It is the standard this skill applies, with the Conventional Commits 1.0.0 specification as its authority.
 
@@ -14,7 +14,7 @@ Read [conventional-commits.md](references/conventional-commits.md) before compos
 - Run every command from the repository root. Confirm it once with `git rev-parse --show-toplevel`, then use `git -C <root>` when the session started elsewhere.
 - This skill commits. It never pushes, amends, rebases, resets, reverts, tags, or changes Git configuration.
 - Never run `git commit` with `--no-verify`, `--allow-empty`, `--all` or `--patch`.
-- Never stage with `git add -A`, `git add .`, `git add -u`, `git add -p` or `git add -i`. The first three take files nobody reviewed, and the last two wait for a person.
+- Never stage with `git add -A`, `git add .` or `git add -u`: they take files nobody reviewed. Never use interactive staging (`git add -p`, `git add -i`): it waits for a person and cannot run unattended. [4. Stage each commit](#4-stage-each-commit) gives the non-interactive form.
 - Never state that a commit exists until `git rev-parse --short HEAD` returns a new commit identity.
 - Never state a test, lint or build result that was not observed.
 
@@ -56,22 +56,33 @@ If the current branch is the repository's default branch, say so before staging.
 
 Group the changes into one commit per logical change, and show the proposal before staging anything:
 
-- **One concern per commit.** A defect fix and the refactor that enabled it are two commits. A feature and its tests are one.
+- **The unit is the logical change, not the file, and not the hunk.** One commit carries one intent, and every line serving that intent belongs to it, across any number of files and hunks. Size is never the target: a feature and its tests are one commit however large, and a three-line correction is one commit when three lines are the whole change.
+- **Split within a file only where intent changes.** A defect fix and an unrelated formatting sweep in the same file are two commits. Hunks are the staging mechanism, never the grouping key.
+- **Every commit must stand alone.** After each commit the tree is coherent — it builds, lints and passes whatever the repository enforces — and a reviewer could understand and accept the commit in isolation. Never split a signature change from its call sites, or a test from the behaviour it covers.
+- **Commits that would always be reverted together are one commit.**
 - **Group by intent, not by directory.** Files that changed for the same reason belong together even when they sit far apart.
 - **Keep generated and hand-written changes apart** when the repository commits both.
-- **Never split within a file.** Intra-file hunks need `git add -p`, which waits for a person. Propose the split and let the user stage it.
 
-Say which paths each commit will contain and why, and ask once when the grouping is a judgement call. A direct request with a clear grouping is authorisation.
+Order the commits so each reads standalone, foundations before dependants. Say which paths and hunks each commit will contain and why, and ask once when the grouping is a judgement call. A direct request with a clear grouping is authorisation.
 
-## 4. Stage the paths
+## 4. Stage each commit
 
-Stage explicitly, one commit at a time:
+Stage explicitly, one commit at a time. A file that belongs entirely to the commit is staged by path:
 
 ```bash
 git add -- path/to/file path/to/directory '*.test.*'
 ```
 
 Quote every glob. Without quotes the shell expands it, and a glob that matches nothing in a subdirectory silently stages nothing.
+
+When a file carries lines for more than one commit, stage only the hunks this commit owns, following [partial-staging.md](references/partial-staging.md):
+
+1. Save the unstaged diff for the file to a patch file holding only this commit's hunks.
+2. Check the patch with `git apply --cached --check <patch>`; rebuild it when the check fails.
+3. Stage it with `git apply --cached <patch>`, adding `--unidiff-zero` when the patch came from `git diff -U0`.
+4. Confirm with `git diff --cached -- <file>` that exactly the intended lines are staged, and reverse with `git apply --cached -R <patch>` when they are not.
+
+Rebuild the patch after every commit, and never reuse one that already applied. Commit before staging the next change; the remaining diff shrinks with each commit.
 
 Refuse these unless the user explicitly asks and confirms the risk:
 
@@ -103,7 +114,7 @@ Put the type on the user-visible outcome. A feature that also adds tests is `fea
 
 ## 6. Confirm once
 
-Show every commit in order: the paths, the full message including footers, and anything excluded with the reason. Ask for confirmation once, and only when the grouping or the wording was inferred. Then commit without further questions.
+Show every commit in order: the paths and hunks, the full message including footers, and anything excluded with the reason. Ask for confirmation once, and only when the grouping or the wording was inferred. Then commit without further questions.
 
 ## 7. Commit
 
