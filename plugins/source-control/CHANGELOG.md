@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/milkyware/awesome-ai/compare/source-control-v0.1.3...source-control-v0.1.4) (2026-12-03)
+
+
+### 🚀 Enhancements
+
+* **source-control:** split a file's changes across commits ([#98](https://github.com/milkyware/awesome-ai/issues/98)) ([3d02438](https://github.com/milkyware/awesome-ai/commit/3d02438bc18b87770dac495a3672c184b0ccc9b6))
+
 ## [0.1.3](https://github.com/milkyware/awesome-ai/compare/source-control-v0.1.2...source-control-v0.1.3) (2026-11-25)
 
 

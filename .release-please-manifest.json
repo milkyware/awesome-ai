@@ -4,5 +4,5 @@
   "plugins/code-quality": "0.0.4",
   "plugins/delivery": "0.1.3",
   "plugins/devops": "0.0.4",
-  "plugins/source-control": "0.1.3"
+  "plugins/source-control": "0.1.4"
 }
