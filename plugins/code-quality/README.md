@@ -1,13 +1,14 @@
 # Code Quality Plugin
 
-**Review branch changes for correctness, scope, and merge readiness with a structured, AI-guided workflow.**
+**Review branch changes and triage bot pull request reviews with structured, gated workflows.**
 
 ## Skills
 
-| Skill           | Purpose                                                               | Output                                                                     |
-| --------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `code-review`   | Read-only pre-PR review of the current Git branch                     | Findings, testing and scope summary, and a merge verdict                   |
-| `static-checks` | Canonical formatter and linter invocations with a task-resolved scope | Check results, triaged findings, and exact commands for briefs and reports |
+| Skill               | Purpose                                                               | Output                                                                     |
+| ------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `code-review`       | Read-only pre-PR review of the current Git branch                     | Findings, testing and scope summary, and a merge verdict                   |
+| `static-checks`     | Canonical formatter and linter invocations with a task-resolved scope | Check results, triaged findings, and exact commands for briefs and reports |
+| `triage-bot-review` | Read-only grading of open bot review threads and comments on a PR     | Per-comment grade and verdict, evidence, and draft replies                 |
 
 All skills enforce the repository [writing standards](../../README.md#writing-standards).
 
@@ -56,11 +57,35 @@ Ask the agent to review the current branch. The skill will:
 
 Invoke the skill from your agent's skill picker, or use `/skills code-review` in GitHub Copilot CLI.
 
+### Triage bot review comments
+
+Ask the agent to triage the bot comments on a pull request, for example `Triage the open bot comments on PR 123`. The skill collects open review threads and conversation comments from bot authors, verifies each claim against the diff and the head commit, then grades it and recommends a verdict.
+
+**Output:** A summary table with one row per comment, then per comment: the quoted comment, grade and reason, evidence, and either the concrete fix with a draft reply, the decline with a draft reply, or the question to resolve. The skill is read-only. It never edits files, replies, resolves threads or pushes.
+
+The default threshold is `Should and above`, so only Must and Should items are recommended for action. Pass `Must only` or `Could and above` to change it. Name bots to narrow the scope, for example `only the Gemini and Copilot comments`.
+
+Invoke the skill from your agent's skill picker, or use `/skills triage-bot-review` in GitHub Copilot CLI.
+
+## Shell permissions
+
+`triage-bot-review` runs only the four read-only prefixes in [`references/commands.md`](./.apm/skills/triage-bot-review/references/commands.md). Pre-approve those, never `gh` or `gh api`: the first permits `gh pr merge` and `gh pr close`, and the second permits any GraphQL mutation. GitHub Copilot CLI cannot isolate `gh pr view` from the others, because its shell rules name only the tool and its first subcommand, so leave `gh` prompting there.
+
+A permission pattern is not a read-only guarantee. It narrows what runs unattended; the read-only behaviour comes from the skill, which runs only the shipped query files.
+
 ## Troubleshooting
 
 **Q: The skill is not appearing in `/skills`.**
 
 A: Reload skills with `/skills reload` or restart the CLI.
+
+**Q: The agent cannot read `references/threads.graphql`.**
+
+A: The `gh api graphql` command needs the absolute path of the installed skill directory, the directory that contains `SKILL.md`. The skill receives that path as its base directory, so ask the agent to use it rather than a repository-relative path.
+
+**Q: A thread is reported as a limitation rather than assessed.**
+
+A: The query fetches the first 100 comments in each thread. A thread with more comments is reported as incomplete instead of fetching the remainder, because that would need a command outside the read-only vocabulary.
 
 ## Contributing
 
