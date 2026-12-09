@@ -1,4 +1,9 @@
-query ($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
+query ReviewThreads(
+  $owner: String!
+  $repo: String!
+  $number: Int!
+  $endCursor: String
+) {
   repository(owner: $owner, name: $repo) {
     pullRequest(number: $number) {
       reviewThreads(first: 100, after: $endCursor) {
