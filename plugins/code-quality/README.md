@@ -69,9 +69,7 @@ Invoke the skill from your agent's skill picker, or use `/skills triage-bot-revi
 
 ## Shell permissions
 
-`triage-bot-review` runs four read-only prefixes: `gh pr view`, `gh pr diff`, `gh api graphql --paginate` and `git rev-parse HEAD`. Pre-approve those rather than `gh` or `gh api`, which also permit merging, closing, commenting and any GraphQL mutation.
-
-The skill ships a per-harness recipe in [`references/permissions.md`](./.apm/skills/triage-bot-review/references/permissions.md). OpenCode is verified on the stated version. The Claude Code syntax is documented but its precedence is unverified. GitHub Copilot CLI cannot pre-approve these reads: its shell rules name only the tool and its first subcommand, so `shell(gh pr)` also allows `gh pr merge`, and no deny rule can narrow `gh api` without also blocking the queries. Leave `gh` prompting there.
+`triage-bot-review` runs only the four read-only prefixes in [`references/commands.md`](./.apm/skills/triage-bot-review/references/commands.md). Pre-approve those, never `gh` or `gh api`: the first permits `gh pr merge` and `gh pr close`, and the second permits any GraphQL mutation. GitHub Copilot CLI cannot isolate `gh pr view` from the others, because its shell rules name only the tool and its first subcommand, so leave `gh` prompting there.
 
 A permission pattern is not a read-only guarantee. It narrows what runs unattended; the read-only behaviour comes from the skill, which runs only the shipped query files.
 
