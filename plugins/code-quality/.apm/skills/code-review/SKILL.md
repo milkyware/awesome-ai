@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review the code in the current Git branch before a pull request is raised. Use when assessing branch changes against their intended objective, repository instructions, code quality, tests, logging, scope, and merge readiness. Infer the likely branch goal, ask the user to verify it, then provide a concise read-only review.
+description: Read-only review of the branch in your local working copy. Use when assessing work you are developing — uncommitted, not yet pushed, or not yet published for review — against its intended objective, repository instructions, code quality, tests and scope. Infers the branch goal, asks you to confirm it, and reports findings and a merge verdict in the terminal without writing to GitHub.
 ---
 
 # Branch Review
