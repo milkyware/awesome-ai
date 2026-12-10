@@ -1,0 +1,30 @@
+query ConversationComments(
+  $owner: String!
+  $repo: String!
+  $number: Int!
+  $endCursor: String
+) {
+  repository(owner: $owner, name: $repo) {
+    pullRequest(number: $number) {
+      comments(first: 100, after: $endCursor) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        nodes {
+          id
+          databaseId
+          url
+          body
+          isMinimized
+          minimizedReason
+          createdAt
+          author {
+            __typename
+            login
+          }
+        }
+      }
+    }
+  }
+}

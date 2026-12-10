@@ -24,7 +24,7 @@ marketplace:
       description: Generate Architecture Decision Records (ADRs) and High-Level Design (HLD) documents with structured, gated workflows.
       source: ./plugins/architecture-docs
     - name: code-quality
-      description: Review branch changes and triage bot pull request reviews for correctness, scope and merge readiness using structured, gated workflows.
+      description: Review local branches and open pull requests, publish and reconcile review findings, triage bot review comments, and run canonical static checks.
       source: ./plugins/code-quality
     - name: delivery
       description: Produce implementation-ready plans and create delivery-ready Jira tickets and GitHub issues using structured, gated workflows.
