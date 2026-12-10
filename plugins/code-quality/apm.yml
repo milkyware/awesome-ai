@@ -1,8 +1,8 @@
 name: code-quality
-version: 0.0.2
+version: 0.0.4 # x-release-please-version
 description: >-
-  Review branch changes for correctness, scope and merge readiness using
-  structured, gated workflows.
+  Review branch changes and triage bot pull request reviews for correctness,
+  scope and merge readiness using structured, gated workflows.
 author: MilkyWare
 license: MIT
 targets:

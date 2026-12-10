@@ -4,11 +4,11 @@
 
 ## Skills
 
-| Skill                 | Purpose                                                                                                              | Output                                                                     |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `create-branch`       | Create a branch named in the repository's convention, from the correct base                                          | Created branch, or a validated name and the exact command                  |
-| `commit-changes`      | Split the working tree into logical commits with Conventional Commits messages                                       | Created commits, or a proposed grouping and message                        |
-| `create-pull-request` | Open a reviewable pull request with a Conventional Commits title and a body built from the repository's own template | Created pull request number and URL, or a complete title, body and command |
+| Skill                 | Purpose                                                                                                                | Output                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `create-branch`       | Create a branch named in the repository's convention, from the correct base, with no upstream                          | Created branch, or a validated name and the exact command                  |
+| `commit-changes`      | Split the working tree into logical commits, staging whole files or selected lines, with Conventional Commits messages | Created commits, or a proposed grouping and message                        |
+| `create-pull-request` | Open a reviewable pull request with a Conventional Commits title and a body built from the repository's own template   | Created pull request number and URL, or a complete title, body and command |
 
 All skills enforce the repository [writing standards](../../README.md#writing-standards).
 
@@ -59,11 +59,11 @@ Ask the agent to start a branch for the work. The skill will:
 2. Read the repository convention from configuration or from recent branches, and fall back to a documented default rather than inventing a prefix.
 3. Compose and validate the name against `git check-ref-format`, then check that it does not already exist locally or on the remote.
 4. Resolve the base, fetch it, and refuse to continue during a rebase, merge, cherry-pick or revert.
-5. Create the branch, and state whether uncommitted changes travelled with it.
+5. Create the branch with `--no-track` and confirm it has no upstream, then state whether uncommitted changes travelled with it.
 
 **Output:** A local branch, or a validated name and the exact command when creation is not possible.
 
-Branch creation is local. Publishing is a separate step. `gh issue develop` is the only operation that writes to the remote, and it is used only when the branch is to be linked to an issue.
+Branch creation is local. Publishing is a separate step, and the branch is created without an upstream, so the first push is an explicit publish rather than a push to the branch it started from. `gh issue develop` is the only operation that writes to the remote, and it is used only when the branch is to be linked to an issue.
 
 ### Commit changes
 
@@ -71,14 +71,14 @@ Ask the agent to commit the changes. The skill will:
 
 1. Read the repository rules: a commitlint configuration, a commit validator, contribution guidance, then the message shape in recent history.
 2. Check for a rebase, merge, cherry-pick or revert in progress, and stop when one must be finished first.
-3. Propose one commit per logical change, naming the paths each commit owns.
-4. Stage those paths explicitly, refusing secrets, build output and agent working state, and verify that the staged diff is not empty.
+3. Propose one commit per logical change, naming the paths and hunks each commit owns.
+4. Stage those paths explicitly, or only the selected hunks when a file carries two changes, refusing secrets, build output and agent working state, and verify that the staged diff is not empty.
 5. Compose a Conventional Commits message, with a scope drawn from the repository's vocabulary or from the branch name.
 6. Commit, and report each new commit by its short identity.
 
 **Output:** One commit per logical change, or a proposed grouping and message when the commit cannot be made.
 
-The skill never pushes, amends, rebases or rewrites history, and never bypasses a failing hook. When a change spans several types, it prefers several commits.
+The skill never pushes, amends, rebases or rewrites history, and never bypasses a failing hook. When a change spans several types, it prefers several commits, and it splits a file across commits when the file carries more than one logical change.
 
 ### Create a pull request
 
@@ -115,9 +115,17 @@ A: The check covers local branches and `origin`. Delete the stale branch with `g
 
 A: `git switch -c` carries uncommitted changes onto the new branch. That is expected behaviour. Commit them, or move them elsewhere with `git stash` first.
 
+**Q: A push from a GUI landed the branch on the default branch.**
+
+A: The branch inherited an upstream from its start point, because `branch.autoSetupMerge` defaults to `true` and the start point was the default branch. Remove the upstream with `git branch --unset-upstream`, publish explicitly with `git push -u origin <branch>`, and confirm the installed skill creates branches with `--no-track`.
+
 **Q: Committing reports that the staged diff is empty.**
 
 A: The path is most likely a line-ending rewrite, common under `core.autocrlf=true`, where `git status` reports a modification that `git diff` does not. Confirm with `git diff -- <path>`; when the output is empty, the file is unchanged and should not be committed alone.
+
+**Q: `git apply --cached` reports that the patch does not apply.**
+
+A: The patch is stale or encoded wrongly. Take a fresh `git diff`, write the patch with LF line endings, and never repair context lines by hand. A patch that already applied fails the check by design, so take a fresh diff after every commit.
 
 **Q: A pre-commit hook failed and no commit was created.**
 

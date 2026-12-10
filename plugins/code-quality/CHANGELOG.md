@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.0.4](https://github.com/milkyware/awesome-ai/compare/code-quality-v0.0.3...code-quality-v0.0.4) (2026-11-25)
+
+
+### 🚀 Enhancements
+
+* **code-quality:** resolve static-check scope from the task ([#89](https://github.com/milkyware/awesome-ai/issues/89)) ([8cad4c4](https://github.com/milkyware/awesome-ai/commit/8cad4c444e600938480f9347f46bce7127faf222))
+
+
+### 🧹 Maintenance
+
+* release plugin versions through the generic updater ([#94](https://github.com/milkyware/awesome-ai/issues/94)) ([8cb8bbe](https://github.com/milkyware/awesome-ai/commit/8cb8bbed684a7b299b15516028c9a2a8f5daf926))
+
+## [0.0.3](https://github.com/milkyware/awesome-ai/compare/code-quality-v0.0.2...code-quality-v0.0.3) (2026-11-25)
+
+
+### 🚀 Enhancements
+
+* **code-quality:** add static-checks skill ([#82](https://github.com/milkyware/awesome-ai/issues/82)) ([36ed4cb](https://github.com/milkyware/awesome-ai/commit/36ed4cb23e076d5f3e86d41ee32ec6c7b514c4dc))
+
 ## [0.0.2](https://github.com/milkyware/awesome-ai/compare/code-quality-v0.0.1...code-quality-v0.0.2) (2026-10-26)
 
 

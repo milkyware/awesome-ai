@@ -8,37 +8,37 @@
     {
       "name": "architecture-docs",
       "description": "Generate Architecture Decision Records (ADRs) and High-Level Design (HLD) documents with structured, gated workflows.",
-      "version": "0.0.8",
+      "version": "0.0.9",
       "source": "./plugins/architecture-docs"
     },
     {
       "name": "code-quality",
-      "description": "Review branch changes for correctness, scope and merge readiness using structured, gated workflows.",
-      "version": "0.0.2",
+      "description": "Review branch changes and triage bot pull request reviews for correctness, scope and merge readiness using structured, gated workflows.",
+      "version": "0.0.4",
       "source": "./plugins/code-quality"
     },
     {
       "name": "delivery",
       "description": "Produce implementation-ready plans and create delivery-ready Jira tickets and GitHub issues using structured, gated workflows.",
-      "version": "0.1.0",
+      "version": "0.1.3",
       "source": "./plugins/delivery"
     },
     {
       "name": "devops",
       "description": "Convert Azure DevOps pipeline templates to GitHub Actions and onboard repositories with release-please.",
-      "version": "0.0.3",
+      "version": "0.0.4",
       "source": "./plugins/devops"
     },
     {
       "name": "agent-workflow",
       "description": "Human-supervised design and delivery with an architect that owns the spec and iterates it with the user, and an orchestrator that delegates bounded tasks and verifies the results.",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "source": "./plugins/agent-workflow"
     },
     {
       "name": "source-control",
       "description": "Name branches, record changes with Conventional Commits discipline, and raise reviewable pull requests using structured, gated workflows.",
-      "version": "0.1.0",
+      "version": "0.1.4",
       "source": "./plugins/source-control"
     }
   ]
