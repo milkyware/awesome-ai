@@ -14,7 +14,7 @@
     {
       "name": "code-quality",
       "description": "Review branch changes and triage bot pull request reviews for correctness, scope and merge readiness using structured, gated workflows.",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "source": "./plugins/code-quality"
     },
     {
