@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.5](https://github.com/milkyware/awesome-ai/compare/code-quality-v0.0.4...code-quality-v0.0.5) (2026-12-12)
+
+
+### 🚀 Enhancements
+
+* **code-quality:** add triage-bot-review skill ([#106](https://github.com/milkyware/awesome-ai/issues/106)) ([a2ce8f6](https://github.com/milkyware/awesome-ai/commit/a2ce8f624e87f93d2cece9530369a7d5dd6abea0))
+
 ## [0.0.4](https://github.com/milkyware/awesome-ai/compare/code-quality-v0.0.3...code-quality-v0.0.4) (2026-11-25)
 
 
