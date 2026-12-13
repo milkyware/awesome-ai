@@ -47,7 +47,11 @@ The fenced block is the comment. Everything outside it is instruction and is nev
 - `<thread-url>` is the `html_url` returned when the thread was created, or the stored URL of a thread from an earlier run.
 - Omit the files-not-reviewed block when nothing was skipped.
 - `<timestamp>` is ISO 8601 in UTC, for example `2026-12-10T09:14Z`.
+
 <!-- markdownlint-disable MD033 MD038 -->
+
 - Findings without a thread — beyond the ten-thread limit, or rejected as outside the diff — are listed as `- <severity-icon> **<Severity>** — <title> · `<path>:<line>`` with no link.
+
 <!-- markdownlint-restore -->
+
 - Keep the counts honest: they are the reader's fastest check that the summary matches the threads.
