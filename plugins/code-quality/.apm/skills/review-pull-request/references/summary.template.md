@@ -40,7 +40,7 @@ The fenced block is the comment. Everything outside it is instruction and is nev
 
 ## Fill in
 
-- The marker's `<full-head-sha>` is the head commit this run reviewed. It is the repeat-run signal, so it must be the real 40-character id.
+- The marker's `<full-head-sha>` is the head commit this run reviewed. It is the repeat-run signal, so it must be the real 40-character ID.
 - `<verdict>` and its icon: `🔴 Not ready for merge`, `🟠 Further review required`, `🟡 Ready after minor changes` or `🟢 Ready for merge`.
 - Severity icons: `🔴 Critical`, `🟠 High`, `🟡 Medium`, `🔵 Low`, `❓ Question`.
 - `<Outcome>` is what this run did with the finding: `Open`, `Open · unverified`, `Re-anchored`, `Withdrawn` or `Fixed in <short-sha>`.

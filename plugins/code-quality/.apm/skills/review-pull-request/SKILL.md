@@ -37,7 +37,7 @@ The marker is the only identifier you trust. A comment by the same login without
 
 Run the threads query and merge its paginated pages. A thread is yours when its opening comment — the earliest by `createdAt` — carries the marker, and its author login equals the viewer when that login is known.
 
-Record for each thread its id, resolved state, outdated state, path, line range, the URL of every comment, and the REST `databaseId` of the opening comment. Fall back to `originalLine` and `originalStartLine` when `line` is null. A reply or a resolution needs those identifiers.
+Record for each thread its ID, resolved state, outdated state, path, line range, the URL of every comment, and the REST `databaseId` of the opening comment. Fall back to `originalLine` and `originalStartLine` when `line` is null. A reply or a resolution needs those identifiers.
 
 Resolved threads are history: list them in the summary and never reopen them. Open threads are reconciled in step 6. When a thread reports `comments.pageInfo.hasNextPage`, record it under limitations rather than guessing at the hidden replies.
 

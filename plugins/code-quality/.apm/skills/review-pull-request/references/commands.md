@@ -25,7 +25,7 @@ The resolution command reads the pull request for the current branch; use it onl
 
 ## Placeholders
 
-- `<owner>` and `<repo>` match `[A-Za-z0-9._-]+`. `<number>` and `<line>` are integers, and `<line>` is at least 1. `<sha>` is a 40-character hex commit id. Validate them before use. `<path>` is repository-relative and comes from the diff.
+- `<owner>` and `<repo>` match `[A-Za-z0-9._-]+`. `<number>` and `<line>` are integers, and `<line>` is at least 1. `<sha>` is a 40-character hex commit ID. Validate them before use. `<path>` is repository-relative and comes from the diff.
 - `<comment-id>` and `<thread-id>` come only from a response. Never compose either.
 - `<skill-dir>` is the base directory your harness reports with this skill, the directory that contains `SKILL.md`. If no base directory is reported, ask for the installed path. Use an absolute path with the native separator, for example `C:\Users\me\.opencode\skills\review-pull-request` or `/home/me/.opencode/skills/review-pull-request`.
 - `<payload>` is an absolute path to a file that holds one comment body. Pass it with `-F`, never `-f`: only `-F` reads the file, and `-f` sends the literal text `@<path>`. Quote the argument for your shell: `-F "body=@<path>"` in PowerShell, verified on Windows, and `-F 'body=@<path>'` in a POSIX shell. A path containing a space needs the quotes in every shell.
