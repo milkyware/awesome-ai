@@ -14,7 +14,7 @@
     {
       "name": "code-quality",
       "description": "Review local branches and open pull requests, publish and reconcile review findings, triage bot review comments, and run canonical static checks.",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "source": "./plugins/code-quality"
     },
     {
