@@ -10,8 +10,8 @@ The complete command vocabulary for this skill. Run each string as one command, 
 | Viewer login             | `gh api user`                                                                                                                                                                                    |
 | Pull request metadata    | `gh pr view <number> --repo <owner>/<repo> --json number,url,title,body,state,isDraft,baseRefName,headRefName,headRefOid,author`                                                                 |
 | Changed files and diff   | `gh pr diff <number> --repo <owner>/<repo>`                                                                                                                                                      |
-| Instructions directory   | `gh api repos/<owner>/<repo>/contents/.github/instructions -f ref=<sha>`                                                                                                                         |
-| File at the head commit  | `gh api repos/<owner>/<repo>/contents/<path> -H "Accept: application/vnd.github.raw" -f ref=<sha>`                                                                                               |
+| Instructions directory   | `gh api -X GET repos/<owner>/<repo>/contents/.github/instructions -f ref=<sha>`                                                                                                                  |
+| File at the head commit  | `gh api -X GET repos/<owner>/<repo>/contents/<path> -H "Accept: application/vnd.github.raw" -f ref=<sha>`                                                                                        |
 | Conversation comments    | `gh api graphql --paginate --slurp -f owner=<owner> -f repo=<repo> -F number=<number> -F query=@<skill-dir>/references/comments.graphql`                                                         |
 | Review threads           | `gh api graphql --paginate --slurp -f owner=<owner> -f repo=<repo> -F number=<number> -F query=@<skill-dir>/references/threads.graphql`                                                          |
 | Create a thread          | `gh api --method POST repos/<owner>/<repo>/pulls/<number>/comments -F commit_id=<sha> -f path=<path> -F line=<line> -f side=RIGHT -F "body=@<payload>"`                                          |
@@ -40,6 +40,8 @@ One file per comment, written to the harness temporary directory, outside the re
 
 The first line of every payload is the marker `<!-- awesome-ai-review sha=<sha> -->`. The summary's marker records the head commit reviewed; a reply repeats the marker but its SHA is not read.
 
+Write the file as UTF-8 and post it unmodified. The summary's emoji verdict icons and `·` separators are safe here: the body never passes through a shell, so there is nothing to escape and no reason to fold them to ASCII.
+
 Never pass a body inline: a comment contains newlines, backticks and quotes, and inlining any of them breaks the command. `-F` is the only form that reads a payload file; a body passed with `-f` reaches the API as the literal text `@<path>`. When a request needs more fields than fit comfortably on one line, write `<payload>.json` holding every field and pass `--input <payload>.json` instead:
 
 - Thread: `{"commit_id": "<sha>", "path": "<path>", "line": <line>, "side": "RIGHT", "body": "<body>"}`
@@ -54,7 +56,7 @@ Never pass a body inline: a comment contains newlines, backticks and quotes, and
 - Each comment carries `id`, `databaseId`, `url`, `body`, `isMinimized`, `minimizedReason`, `createdAt` and `author` with `__typename` and `login`.
 - A created review thread returns `id` and `html_url`, which is the `#discussion_r` link the summary cites. A created or updated summary returns `id` and `html_url`; the `id` is the `<comment-id>` for later updates.
 - A reply needs the `databaseId` of the thread's opening comment. A resolution needs the GraphQL thread `id`.
-- `gh api user` fails for a GitHub App installation token. Record that the viewer login is unknown and identify your own comments by the marker alone.
+- `gh api user` fails for a GitHub App installation token, with a 403 under a CI workflow token. That is the expected condition in CI, not a failed run: record that the viewer login is unknown and identify your own comments by the marker alone.
 
 ## Pagination and limits
 
@@ -69,6 +71,7 @@ Never pass a body inline: a comment contains newlines, backticks and quotes, and
 - `--jq` is absent by design: it adds quoting surface and removes data the assessment needs.
 - Bodies travel in files, so pull-request-derived text never enters a command line.
 - Read files with the contents command, not `git show <oid>:<path>` or a working-tree read: the checkout is not the pull request.
+- `-X GET` stays on both contents commands: passing any `-f` parameter switches `gh api` to POST, and the contents endpoint rejects that with a 404. Without the flag every head-file read fails and the diff becomes the only evidence.
 - The queries are the only GraphQL documents the skill runs. They are `query` operations, plus the single `resolveReviewThread` mutation in `mutations.graphql`.
 
 ## Write scope
