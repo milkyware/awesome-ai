@@ -1,5 +1,5 @@
 name: code-quality
-version: 0.0.4 # x-release-please-version
+version: 0.0.5 # x-release-please-version
 description: >-
   Review local branches and open pull requests, publish and reconcile review
   findings, triage bot review comments, and run canonical static checks.
