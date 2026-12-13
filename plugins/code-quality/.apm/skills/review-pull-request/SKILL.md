@@ -46,7 +46,7 @@ Resolved threads are history: list them in the summary and never reopen them. Op
 - Read the repository instructions that govern the changed paths: `AGENTS.md`, `.github/copilot-instructions.md` and `.github/instructions/*.md`. Read them at the head commit, because the pull request may change them.
 - Read the diff. It defines the lines a thread can anchor to.
 - Read a changed file at the head commit when you need context the diff does not show. Never read the working tree: the checkout is not the pull request.
-- Skip generated, binary and vendored files, and record them as not reviewed.
+- Skip generated, binary and third-party files, and record them as not reviewed.
 
 If the diff is too large for the command to return, record that as a limitation and lower the confidence of every scope judgement.
 
