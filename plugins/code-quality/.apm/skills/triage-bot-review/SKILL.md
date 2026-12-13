@@ -1,6 +1,6 @@
 ---
 name: triage-bot-review
-description: Assess open review threads and conversation comments started by bot accounts on a GitHub pull request, such as GitHub Copilot, Gemini and OpenCode, then grade each against the pull request's scope, evidence and repository rules and recommend a verdict. Use when asked to triage, assess or sort bot comments, optionally limited to named bots or a minimum grade. Read-only: it never edits files, replies, resolves threads or pushes.
+description: Assess bot-authored review threads and conversation comments on a GitHub pull request, such as those from GitHub Copilot, Gemini and OpenCode, then grade each against the pull request's scope, evidence and repository rules and recommend a verdict. Use when asked to triage, assess or sort bot comments, optionally limited to named bots or a minimum grade. Read-only: it never edits files, replies, resolves threads or pushes.
 ---
 
 # Triage Bot Review

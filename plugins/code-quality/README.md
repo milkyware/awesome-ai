@@ -1,14 +1,15 @@
 # Code Quality Plugin
 
-**Review branch changes and triage bot pull request reviews with structured, gated workflows.**
+**Review local branches and open pull requests, publish and reconcile review findings, triage bot review comments, and run canonical static checks.**
 
 ## Skills
 
-| Skill               | Purpose                                                               | Output                                                                     |
-| ------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `code-review`       | Read-only pre-PR review of the current Git branch                     | Findings, testing and scope summary, and a merge verdict                   |
-| `static-checks`     | Canonical formatter and linter invocations with a task-resolved scope | Check results, triaged findings, and exact commands for briefs and reports |
-| `triage-bot-review` | Read-only grading of open bot review threads and comments on a PR     | Per-comment grade and verdict, evidence, and draft replies                 |
+| Skill                 | Purpose                                                               | Output                                                                                 |
+| --------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `code-review`         | Read-only pre-PR review of the current Git branch                     | Findings, testing and scope summary, and a merge verdict                               |
+| `review-pull-request` | Review an open pull request and publish findings to GitHub            | One maintained summary comment with linked inline review threads, reconciled on re-run |
+| `static-checks`       | Canonical formatter and linter invocations with a task-resolved scope | Check results, triaged findings, and exact commands for briefs and reports             |
+| `triage-bot-review`   | Read-only grading of open bot review threads and comments on a PR     | Per-comment grade and verdict, evidence, and draft replies                             |
 
 All skills enforce the repository [writing standards](../../README.md#writing-standards).
 
@@ -57,6 +58,16 @@ Ask the agent to review the current branch. The skill will:
 
 Invoke the skill from your agent's skill picker, or use `/skills code-review` in GitHub Copilot CLI.
 
+### Review a pull request
+
+Ask the agent to review an open pull request and publish the review, for example `Review PR 123 and post the review`. The skill reads the pull request at its head commit, assesses the diff against the pull request's stated goal and the repository instructions, then publishes the result to GitHub.
+
+**Output:** one summary comment that stays in place across runs, and one inline review thread per finding, each linked from the summary. Findings are graded Critical, High, Medium, Low or Question, and the summary closes with a verdict.
+
+A re-run reconciles the earlier findings instead of duplicating them. Addressed findings are answered and their threads resolved, findings whose lines moved are re-anchored, and withdrawn findings are answered and resolved. A re-run at an unchanged head commit stops without writing.
+
+The skill writes to the pull request but never to the branch: it does not commit, push, approve or request changes. It publishes at most ten new threads in one run and lists the remainder in the summary.
+
 ### Triage bot review comments
 
 Ask the agent to triage the bot comments on a pull request, for example `Triage the open bot comments on PR 123`. The skill collects open review threads and conversation comments from bot authors, verifies each claim against the diff and the head commit, then grades it and recommends a verdict.
@@ -69,9 +80,11 @@ Invoke the skill from your agent's skill picker, or use `/skills triage-bot-revi
 
 ## Shell permissions
 
-`triage-bot-review` runs only the four read-only prefixes in [`references/commands.md`](./.apm/skills/triage-bot-review/references/commands.md). Pre-approve those, never `gh` or `gh api`: the first permits `gh pr merge` and `gh pr close`, and the second permits any GraphQL mutation. GitHub Copilot CLI cannot isolate `gh pr view` from the others, because its shell rules name only the tool and its first subcommand, so leave `gh` prompting there.
+`code-review`, `static-checks` and `triage-bot-review` are read-only. `triage-bot-review` runs only the four read-only prefixes in [`references/commands.md`](./.apm/skills/triage-bot-review/references/commands.md). Pre-approve those, never `gh` or `gh api`: the first permits `gh pr merge` and `gh pr close`, and the second permits any GraphQL mutation. GitHub Copilot CLI cannot isolate `gh pr view` from the others, because its shell rules name only the tool and its first subcommand, so leave `gh` prompting there.
 
-A permission pattern is not a read-only guarantee. It narrows what runs unattended; the read-only behaviour comes from the skill, which runs only the shipped query files.
+`review-pull-request` writes. Its writes are `gh api --method POST repos/*`, `gh api --method PATCH repos/*` and `gh api graphql *`, which cover creating and updating comments, replying to threads and resolving them. Those prefixes are broad: pre-approving them grants write access to any repository endpoint the token can reach, and prefix matching cannot isolate the HTTP method when `--method` follows the path. Grant them only where the review may post.
+
+A permission pattern is not a safety guarantee. It narrows what runs unattended; the behaviour comes from the skill, which runs only the shipped commands and query files.
 
 ## Troubleshooting
 
