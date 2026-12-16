@@ -84,12 +84,13 @@ The skill never pushes, amends, rebases or rewrites history, and never bypasses 
 
 Ask the agent to open a pull request for the branch. The skill will:
 
-1. Resolve the repository, base branch and head branch, and refuse to continue from a detached checkout, an unpushed branch, or a branch with no commits ahead of the base.
+1. Resolve the repository, base branch and head branch, then freshly fetch and check uncommitted changes, upstream and push status rather than relying on earlier context. Refuse a detached checkout, an unpushed branch, or a branch with no commits ahead of the base.
 2. Check for an existing pull request for the branch, and review every changed file.
-3. Compose a Conventional Commits title, reading the repository's commitlint or title configuration before falling back to the default types.
-4. Build the body from the repository's own pull request template, preserving its structure and removing only the authoring comments. Without a template, it uses the reference structure in [pull-request-template.md](.apm/skills/create-pull-request/references/pull-request-template.md).
-5. Tick only the checkboxes that the change evidences, and ask for screenshots when the change affects the UI.
-6. Create the pull request as ready for review, and report the number and URL.
+3. Assess breaking changes from commit markers and the diff. Report any breaking change and ask whether it is correct and whether mitigation exists before continuing.
+4. Compose a Conventional Commits title, reading the repository's commitlint or title configuration before falling back to the default types. Mark the title with `!` only when a breaking change is correct and has no mitigation.
+5. Build the body from the repository's own pull request template, preserving its structure and removing only the authoring comments. Without a template, it uses the reference structure in [pull-request-template.md](.apm/skills/create-pull-request/references/pull-request-template.md).
+6. Tick only the checkboxes that the change evidences, and ask for screenshots when the change affects the UI.
+7. Create the pull request as ready for review, and report the number and URL.
 
 **Output:** A created pull request, or a complete title and body with no fabricated number or URL when creation is not possible.
 
