@@ -28,7 +28,7 @@ Internal refactors, tests, documentation, comments and formatting are not breaki
 
 Mitigation removes or bounds the impact on consumers. Examples include:
 
-- the product is pre-release or not yet live;
+- the product is prerelease or not yet live;
 - a migration path or upgrade guide ships with the change;
 - a deprecation window keeps the old behaviour available;
 - a compatibility shim or feature flag preserves the old contract.

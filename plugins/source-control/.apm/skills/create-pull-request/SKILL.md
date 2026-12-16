@@ -68,12 +68,13 @@ Check the branch for breaking changes before composing the title. A breaking cha
    git log --format='%H%n%B' 'origin/<base>..HEAD'
    ```
 
-2. **Semantic diff review.** Review the changed files from section 2 for breaking changes the commits do not label. Signals include removed or renamed public APIs, commands, endpoints or exported types; removed or renamed CLI flags, environment variables or configuration keys; changed default behaviour, output format or data schema; destructive or non-backward-compatible migrations; major dependency upgrades with breaking changes; and changed consumer contracts. The checklist in [breaking-change-check.md](references/breaking-change-check.md) holds the full signal list; widen or narrow it to the repository's own public surface.
+2. **Semantic diff review.** Review the changed files from section 2 for breaking changes the commits do not label. Signals include removed or renamed public APIs, commands, endpoints or exported types; removed or renamed CLI flags, environment variables or configuration keys; changed default behaviour, output format or data schema; destructive or non-backward-compatible migrations; major dependency upgrades with breaking changes; and changed consumer contracts.
+   The checklist in [breaking-change-check.md](references/breaking-change-check.md) holds the full signal list; widen or narrow it to the repository's own public surface.
 
 If any breaking change is found, report each one with its commit, what breaks and who is affected. Then ask the user two questions before creating the pull request:
 
 1. Is the breaking change correct and intended?
-2. Is there mitigation, such as the product being pre-release or not yet live, a migration path, a deprecation window or a compatibility shim?
+2. Is there mitigation, such as the product being prerelease or not yet live, a migration path, a deprecation window or a compatibility shim?
 
 The answers decide the title:
 
