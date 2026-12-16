@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/milkyware/awesome-ai/compare/source-control-v0.1.4...source-control-v0.1.5) (2026-12-16)
+
+
+### 🚀 Enhancements
+
+* **source-control:** refresh push state and detect breaking changes ([#111](https://github.com/milkyware/awesome-ai/issues/111)) ([55385e5](https://github.com/milkyware/awesome-ai/commit/55385e571a05526ff71b8228ef6c1f2413e4057d))
+
 ## [0.1.4](https://github.com/milkyware/awesome-ai/compare/source-control-v0.1.3...source-control-v0.1.4) (2026-12-03)
 
 
