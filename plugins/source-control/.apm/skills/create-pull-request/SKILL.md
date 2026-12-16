@@ -26,19 +26,19 @@ Use details already stated in the request and conversation. Resolve, in order:
 3. **Base branch**: the user's explicit choice, otherwise the repository default from `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`. Treat any non-default base as a deliberate choice and state it; stacked pull requests depend on it.
 4. **Ready or draft**: create the pull request as **ready for review** by default. Add `--draft` only when the user asks for a draft or states the work is incomplete. Never infer draft from an unfinished checklist.
 5. **Assignees, reviewers, labels, milestone and project**: apply only when the user requests them or the repository records an unambiguous convention. Do not duplicate CODEOWNERS requests or labeller automation.
-6. **Screenshots**: follow [5. Compose the body](#5-compose-the-body).
+6. **Screenshots**: follow [6. Compose the body](#6-compose-the-body).
 
 If the head branch equals the base branch, stop and explain that the change needs its own branch or the exact branch name to use.
 
 ## 2. Verify the branch is ready
 
-Run these before composing anything. They are read-only.
+Run these fresh before composing anything and before reporting any status. Do not rely on status, upstream or push state stated earlier in the conversation. The fetch refreshes both the base and the head branch remote-tracking refs; omit `<branch>` when the branch has not been published. If the fetch fails, report that remote state could not be confirmed and do not claim the branch is pushed or unpushed.
 
 ```bash
+git fetch origin <base> <branch>
 git status --porcelain
 git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'
-git rev-list --count '@{upstream}..HEAD'
-git fetch origin <base>
+git rev-list --left-right --count '@{upstream}...HEAD'
 git rev-list --left-right --count 'origin/<base>...HEAD'
 git log --oneline 'origin/<base>..HEAD'
 git diff --name-only 'origin/<base>...HEAD'
@@ -47,7 +47,10 @@ git diff --name-only 'origin/<base>...HEAD'
 Then judge the result:
 
 - **Uncommitted changes present.** Stop and ask whether to continue without them. Never commit them as part of opening a pull request. When the `commit-changes` skill is available, point the user to it; otherwise give the exact commit command they need.
-- **No upstream, or the upstream is behind the head.** The branch is not pushed. Offer `git push -u origin <branch>` and wait for confirmation before pushing.
+- **No upstream, or the branch is absent on the remote.** The branch is not published. Offer `git push -u origin <branch>` and wait for confirmation before pushing.
+- **Upstream behind the head.** The branch is published but has unpushed commits: the right-hand count from `git rev-list --left-right --count '@{upstream}...HEAD'` is greater than zero. Report the count, offer `git push`, and wait for confirmation before pushing.
+- **Upstream ahead of or diverged from the head.** The left-hand count is greater than zero, so the remote has commits the local branch does not. Report the divergence and do not push or force-push.
+- **Observed state differs from earlier context.** Report the freshly observed state instead of repeating an earlier claim that the commits are or are not pushed.
 - **Zero commits ahead of the base.** There is nothing to review. Stop.
 - **Behind the base.** Report the divergence. Do not rebase or merge the base automatically; that rewrites or extends the branch.
 - **Mixed or unrelated commits.** Name them and ask whether to proceed, to narrow the base, or to split the work.
@@ -55,7 +58,32 @@ Then judge the result:
 
 Review every changed file. The review establishes the body content and the evidence needed for [tick criteria](references/pull-request-template.md#how-ive-tested-my-work). If the diff is too large to review in full, say so once and continue with what was reviewed; do not tick `Code inspection` in that case.
 
-## 3. Search for an existing pull request
+## 3. Assess breaking changes
+
+Check the branch for breaking changes before composing the title. A breaking change requires a consumer to modify code, configuration or data to keep working. Use two passes and record the evidence for each:
+
+1. **Commit markers.** Inspect every commit in `origin/<base>..HEAD` for a `!` before the colon in the Conventional Commit prefix and for `BREAKING CHANGE:` or `BREAKING-CHANGE:` footers:
+
+   ```bash
+   git log --format='%H%n%B' 'origin/<base>..HEAD'
+   ```
+
+2. **Semantic diff review.** Review the changed files from section 2 for breaking changes the commits do not label. Signals include removed or renamed public APIs, commands, endpoints or exported types; removed or renamed CLI flags, environment variables or configuration keys; changed default behaviour, output format or data schema; destructive or non-backward-compatible migrations; major dependency upgrades with breaking changes; and changed consumer contracts. The checklist in [breaking-change-check.md](references/breaking-change-check.md) holds the full signal list; widen or narrow it to the repository's own public surface.
+
+If any breaking change is found, report each one with its commit, what breaks and who is affected. Then ask the user two questions before creating the pull request:
+
+1. Is the breaking change correct and intended?
+2. Is there mitigation, such as the product being pre-release or not yet live, a migration path, a deprecation window or a compatibility shim?
+
+The answers decide the title:
+
+- **Not correct or not intended.** Stop. Explain that the branch must remove or rework the change before a pull request is opened.
+- **Correct with no mitigation.** Use a breaking Conventional Commits title, as in `feat(api)!: drop the v1 token endpoint`, and explain the break in the body.
+- **Correct with mitigation.** Use a standard title without `!`. Record the breaking change and name the mitigation in the body.
+
+A breaking change without an explicit answer is blocking: do not create the pull request until the user answers. When no breaking change is found, note that in the preview.
+
+## 4. Search for an existing pull request
 
 Search before creating:
 
@@ -65,7 +93,7 @@ gh pr list --head '<branch>' --state all --json number,url,title,state
 
 If a pull request already exists for the branch, show it and stop. A closed pull request for the same branch is a decision for the user, not an invitation to reopen or duplicate one. When a previous attempt failed ambiguously, run this search before retrying.
 
-## 4. Compose the title
+## 5. Compose the title
 
 Use Conventional Commits. Read the repository's own configuration first, then fall back to the default set:
 
@@ -93,7 +121,7 @@ Format rules:
 
 - `type(scope): description`, with the scope optional and lower case. Use the scope when the repository's history or configuration establishes a vocabulary; do not invent one.
 - The description is imperative, lower case and has no trailing period. Start from what the change does, not from a filename.
-- Mark a breaking change with `!` before the colon, as in `feat(api)!: drop v1 token endpoint`, and explain the break in the body.
+- Mark a breaking change with `!` before the colon only when section 3 established that it is correct and has no mitigation; explain the break in the body. When mitigation exists, keep the title unmarked and record the break and mitigation in the body.
 - Keep the title within 72 characters where the description allows.
 - No ticket identifiers, version numbers or bracketed tags unless the repository requires them.
 - When the change spans several types, choose the type of the user-visible outcome. A feature that also adds tests is `feat`.
@@ -101,7 +129,7 @@ Format rules:
 
 The title is the squash-merge commit message in most repositories, so it is the permanent record of the change.
 
-## 5. Compose the body
+## 6. Compose the body
 
 Locate the repository's template, in this order:
 
@@ -136,7 +164,7 @@ Relative paths in the body then resolve against the working directory, so
 reference screenshots by repository-relative paths. This needs no temporary
 file, no write outside the repository, and no external-directory permission.
 
-## 6. Confirm before writing
+## 7. Confirm before writing
 
 Show a compact preview:
 
@@ -145,11 +173,12 @@ Show a compact preview:
 - The body as it will be written.
 - Which checkboxes are ticked and why, and which are left for the author.
 - Any attachments, omitted images or rejected metadata.
+- The breaking-change assessment: each break found, the user's answers, the mitigation status and whether the title carries `!`.
 - Any divergence, unrelated commits or uncommitted changes the user chose to proceed with.
 
 Ask for confirmation **once**, and only when material details were inferred or remain uncertain. A direct, sufficiently detailed request to open the pull request counts as authorisation.
 
-## 7. Create the pull request
+## 8. Create the pull request
 
 ```bash
 gh pr create \
@@ -169,7 +198,7 @@ gh pr create \
 - When some attachments fail, the pull request is still created and its URL is still printed, but the command exits non-zero. Report which uploads failed.
 - Never change the ready or draft state of another pull request, and never push follow-up commits to resolve a creation error.
 
-## 8. Report the result
+## 9. Report the result
 
 On success, provide the **pull request number** and **clickable URL**, along with repository, base and head branches, title, ready or draft state, ticked checkboxes, attachments, and any omitted or rejected metadata. Report the check status only as observed at that moment, and do not poll for it.
 
