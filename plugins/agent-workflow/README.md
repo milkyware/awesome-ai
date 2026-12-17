@@ -165,7 +165,18 @@ configuration, so a rule shipped in the plugin could not be tightened by the rep
 that installed it. Grants belong in your own configuration. See the
 [OpenCode permissions reference](https://opencode.ai/docs/permissions).
 
-The agents run only the literal strings listed in the
+The `edit` rules in the frontmatter are enforced by OpenCode, which evaluates them after
+your own configuration, so a consumer rule cannot loosen them. They scope the `edit` tool
+only: a shell write is not covered by them and is prohibited by the agent's own
+instructions. The architect and orchestrator can therefore edit `.agent-workflow/`,
+`.gitignore`, and — for the architect — `~/.opencode/plan/*`, and nothing else. That is
+the role boundary, not a default.
+
+Where a workflow needs a source write, the architect routes it through the orchestrator,
+which delegates to the implementer. Other harnesses do not enforce agent frontmatter
+permissions, so on those targets the boundary is instructional rather than enforced.
+
+The agents use only the strings listed in the
 [shell vocabulary](./.apm/skills/workflow-reference/references/commands.md), plus the
 check-only commands a task brief names. Granting that set once removes the prompt from
 every task. Add these ordered rules after any broader rule you already have:

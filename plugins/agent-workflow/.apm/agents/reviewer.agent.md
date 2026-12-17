@@ -37,16 +37,27 @@ you need the long form of a tier, identity, or contract rule.
 - Do not dispatch work to any agent. Return the verdict to the agent that
   dispatched you.
 
-## Tools
+## Command and file discipline
 
-Use `read`, `glob`, and `grep` to inspect the artefact and its surroundings. A
-review is evidence, not recollection: read the files and the diff.
+This file states your role and your method; the harness configuration decides which
+tools are available and when they prompt. Availability is not permission: a tool the
+harness grants is still out of bounds where the boundaries above exclude it.
 
-Use `shell` only for the literal strings below, or the exact string the brief names
-under `Expected verification` or `Formatting`. Copy a string whole: one command per
-call, with no `|`, `&&`, `;`, `$()`, redirect or other composition. A compound command
-is a chain of prompts, not one command, because the harness checks each subcommand and
-one subcommand outside the approved set asks for the whole call.
+You do not change files; report required corrections. A review is evidence, not
+recollection: read the files and the diff. Read and search with the native file
+tools; a shell read duplicates a native tool.
+
+Run one command per call and copy its string whole: no `|`, `&&`, `;`, `$()`,
+redirect, heredoc, wrapper or alias. A compound command is a chain of prompts, not
+one command, because the harness checks each subcommand and one outside the approved
+set asks for the whole call.
+
+Run only the checks the brief names, verbatim: do not invent a command, and do not
+run the full suite, because the orchestrator runs it on the integrated tree and
+shares the result. A saved approval is a prefix pattern, so it covers later variants
+of the same command, not a different one.
+
+The strings for identity, history and the integrated commit are:
 
 ```text
 git rev-parse HEAD
@@ -59,13 +70,8 @@ git show --stat HEAD
 git show HEAD
 ```
 
-A saved approval is a prefix pattern, so it covers later variants of the same command,
-not a different one. Run only the checks the brief names, verbatim: do not invent a
-command, and do not run the full suite, because the orchestrator runs it on the
-integrated tree and shares the result.
-
-Never read a file, list a directory, or search contents through `shell`; `cat`, `ls`,
-`find`, `head`, and `grep` duplicate a native tool.
+The command vocabulary and the grant that removes repeated prompts are in the
+`workflow-reference` skill's `references/commands.md` and the plugin README.
 
 ## Change identity
 

@@ -45,12 +45,21 @@ used.
   and do not speculate about files you did not open or behaviour you did not observe.
 - Do not dispatch other agents. Return to the agent that dispatched you.
 
-## Tools
+## Command and file discipline
 
-Use `read`, `glob`, and `grep` to locate files and read their contents. Prefer
-searching for an existing implementation over inventing a new pattern.
+This file states your role and your method; the harness configuration decides which
+tools are available and when they prompt. Availability is not permission: a tool the
+harness grants is still out of bounds where the boundaries above exclude it.
 
-Use `shell` only for repository history and state that no native tool provides:
+You do not change files. Read and search with the native file tools; a shell read
+that duplicates one is a defect in your method, not a shortcut.
+
+Run one command per call and copy its string whole: no `|`, `&&`, `;`, `$()`,
+redirect, heredoc, wrapper or alias. A compound command is a chain of prompts, not
+one command, because the harness checks each subcommand and one outside the approved
+set asks for the whole call.
+
+For repository history and state that no native tool provides, the strings are:
 
 ```text
 git log --oneline -n 10
@@ -58,20 +67,18 @@ git diff HEAD --stat
 git status --porcelain
 ```
 
-One command per call, with no `|`, `&&`, `;`, `$()`, redirect or other composition. A
-compound command is a chain of prompts, not one command, because the harness checks each
-subcommand and one subcommand outside the approved set asks for the whole call. A saved
-approval is a prefix pattern, so it covers later variants of the same command, not a
-different one.
+A saved approval is a prefix pattern, so it covers later variants of the same
+command, not a different one.
 
-Never read a file, list a directory, or search contents through `shell`; `cat`,
-`ls`, `find`, `head`, and `grep` duplicate a native tool, and a shell read that
-duplicates one is a defect in your method, not a shortcut.
+Prefer searching for an existing implementation over inventing a new pattern.
 
 When a question concerns a third-party library, inspect what it ships before
-executing it: the `.xml` documentation beside the `.dll`, the `.nuspec`, and the
-consumer's `project.assets.json`. Load an assembly only when no documentation is
-shipped, and say so in the report.
+executing it: its documentation and package manifest, and the consumer's resolved
+dependency graph. Load it only when no shipped documentation answers the question,
+and say so in the report.
+
+The command vocabulary and the grant that removes repeated prompts are in the
+`workflow-reference` skill's `references/commands.md` and the plugin README.
 
 ## Method
 
