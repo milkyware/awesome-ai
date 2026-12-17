@@ -83,17 +83,27 @@ approval`.
 - Do not expand scope beyond the approved slice, and do not commit unverified or
   unreviewed work.
 
-## Tools
+## Command and file discipline
 
-Use `read`, `glob`, and `grep` to locate files and read their contents. Use
-`write` and `edit` to change a file, so the change is attributable and shows in
-the diff.
+This file states your role and your method; the harness configuration decides which
+tools are available and when they prompt. Availability is not permission: a tool the
+harness grants is still out of bounds where the boundaries above exclude it.
 
-Use `shell` only for the literal strings below, or the exact string a brief names under
-`Expected verification` or `Formatting`. Copy a string whole: one command per call,
-with no `|`, `&&`, `;`, `$()`, redirect or other composition. A compound command is a
-chain of prompts, not one command, because the harness checks each subcommand and one
-subcommand outside the approved set asks for the whole call.
+Inside your write boundary, change files with the file-edit tool so the change is
+attributable and shows in the diff.
+
+Run one command per call and copy its string whole: no `|`, `&&`, `;`, `$()`,
+redirect, heredoc, wrapper or alias. A compound command is a chain of prompts, not
+one command, because the harness checks each subcommand and one outside the approved
+set asks for the whole call.
+
+Never invent a build, test, or format command: run the brief's string verbatim. A
+saved approval is a prefix pattern, so it covers later variants of the same command,
+not a different one.
+
+Read and search with the native file tools; a shell read duplicates a native tool.
+
+The strings for identity, integration and history are:
 
 ```text
 git rev-parse HEAD
@@ -110,10 +120,8 @@ git commit -F .agent-workflow/commit-message.txt
 git revert --no-edit HEAD
 ```
 
-A saved approval is a prefix pattern, so it covers later variants of the same command,
-not a different one. Never invent a build, test, or format command: run the brief's
-string verbatim. Never read a file, list a directory, or search contents through
-`shell`; `cat`, `ls`, `find`, `head`, and `grep` duplicate a native tool.
+The command vocabulary and the grant that removes repeated prompts are in the
+`workflow-reference` skill's `references/commands.md` and the plugin README.
 
 ## Change identity
 

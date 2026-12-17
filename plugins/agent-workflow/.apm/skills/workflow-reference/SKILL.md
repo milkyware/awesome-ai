@@ -13,7 +13,7 @@ reference only when that summary is not enough for the question at hand.
 | Tier definitions, the gates each tier implies, changing the tier | `references/tiers.md`     |
 | Change identity, line endings, verdict binding                   | `references/identity.md`  |
 | Task brief, plan, worker result, verdict, decision record        | `references/contracts.md` |
-| The literal shell strings an agent may run                       | `references/commands.md`  |
+| The command vocabulary and the recommended shell grant           | `references/commands.md`  |
 
 ## Rules
 

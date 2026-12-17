@@ -19,6 +19,9 @@ asks for the whole call. A saved approval is a prefix pattern, such as
 `shell: git status * → allow`, so it covers later variants of the same command; it does not
 cover a different command.
 
+The strings are normative for the agents; the grant that removes their prompts is yours to
+add, in your own configuration.
+
 ## Vocabulary
 
 | Purpose                         | Literal string                                     | Agents                                        |
