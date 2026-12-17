@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/milkyware/awesome-ai/compare/agent-workflow-v0.1.9...agent-workflow-v0.1.10) (2026-12-17)
+
+
+### 🩹 Fixes
+
+* **agent-workflow:** state tool method rather than permission ([#113](https://github.com/milkyware/awesome-ai/issues/113)) ([511e48d](https://github.com/milkyware/awesome-ai/commit/511e48d8af33a6a566b67ab012a15be1558598c8))
+
 ## [0.1.9](https://github.com/milkyware/awesome-ai/compare/agent-workflow-v0.1.8...agent-workflow-v0.1.9) (2026-11-25)
 
 
